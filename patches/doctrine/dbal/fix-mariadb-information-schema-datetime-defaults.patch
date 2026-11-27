@@ -1,0 +1,25 @@
+--- doctrine/dbal/src/Schema/MySQLSchemaManager.php~	2026-11-14 19:08:09.000000000 +0100
++++ doctrine/dbal/src/Schema/MySQLSchemaManager.php	2026-11-27 16:42:38.073752599 +0100
+@@ -252,7 +252,7 @@
+      * - Since MariaDb 10.2.7 column defaults stored in information_schema are now quoted
+      *   to distinguish them from expressions (see MDEV-10134).
+      * - CURRENT_TIMESTAMP, CURRENT_TIME, CURRENT_DATE are stored in information_schema
+-     *   as current_timestamp(), currdate(), currtime()
++     *   as current_timestamp(N), current_timestamp(), currdate(), currtime()
+      * - Quoted 'NULL' is not enforced by Maria, it is technically possible to have
+      *   null in some circumstances (see https://jira.mariadb.org/browse/MDEV-14053)
+      * - \' is always stored as '' in information_schema (normalized)
+@@ -273,6 +273,13 @@
+         }
+ 
+         return match ($columnDefault) {
++            'current_timestamp(6)' => new CurrentTimestamp(),
++            'current_timestamp(5)' => new CurrentTimestamp(),
++            'current_timestamp(4)' => new CurrentTimestamp(),
++            'current_timestamp(3)' => new CurrentTimestamp(),
++            'current_timestamp(2)' => new CurrentTimestamp(),
++            'current_timestamp(1)' => new CurrentTimestamp(),
++            'current_timestamp(0)' => new CurrentTimestamp(),
+             'current_timestamp()' => new CurrentTimestamp(),
+             'curdate()' => new CurrentDate(),
+             'curtime()' => new CurrentTime(),

@@ -19,7 +19,8 @@
 #   PHPCOVERAGE            php options enabling coverage (xdebug)
 #
 #   PHING_BUILD_XML_IN     phing template, default
-#                          $(SRCDIR)/vendor-bin/phing/phing-build.xml.in
+#                          $(DEV_LIB_DIR)/vendor-bin/phing/phing-build.xml.in
+#                          (placeholders %PROJECT% %BASEDIR% %INFILE% %OUTPUTDIR% %STYLEDIR%)
 #
 # Requires $(PHPUNIT) and $(PHING) from app.mk and the phing template.
 
@@ -27,7 +28,7 @@ PHPUNIT_OUTPUT ?= $(BUILDDIR)/artifacts/tests/phpunit
 PHPUNIT_JUNIT_LOG ?= $(PHPUNIT_OUTPUT)/junit-log.xml
 PHPUNIT_JUNIT_LOG_HTML ?= $(PHPUNIT_OUTPUT)/junit-log
 PHING_BUILD_XML ?= $(PHPUNIT_OUTPUT)/phing-build.xml
-PHING_BUILD_XML_IN ?= $(SRCDIR)/vendor-bin/phing/phing-build.xml.in
+PHING_BUILD_XML_IN ?= $(DEV_LIB_DIR)/vendor-bin/phing/phing-build.xml.in
 PHPUNIT_CONFIG ?= phpunit.xml
 PHPUNIT_DEPS ?= $(PHPUNIT) $(SCOPED_VENDOR_DIR)/autoload.php $(TS_TYPES_AUTOLOAD)
 PHPUNIT_ARGS ?= --display-all-issues
@@ -52,7 +53,7 @@ $(PHPUNIT_JUNIT_LOG):
 
 $(PHING_BUILD_XML): $(PHING_BUILD_XML_IN) $(MAKEFILE_DEP)
 	mkdir -p $(dir $@)
-	sed -e 's|%BASEDIR%|$(ABSSRCDIR)|g' -e 's|%INFILE%|$(PHPUNIT_JUNIT_LOG)|g' -e 's|%OUTPUTDIR%|$(PHPUNIT_JUNIT_LOG_HTML)|g' < $< > $@
+	sed -e 's|%PROJECT%|$(APP_NAME)|g' -e 's|%STYLEDIR%|$(abspath $(dir $(PHING))../phing/phing/etc)/|g' -e 's|%BASEDIR%|$(ABSSRCDIR)|g' -e 's|%INFILE%|$(PHPUNIT_JUNIT_LOG)|g' -e 's|%OUTPUTDIR%|$(PHPUNIT_JUNIT_LOG_HTML)|g' < $< > $@
 
 $(PHPUNIT_JUNIT_LOG_HTML)/index.html: $(PHING_BUILD_XML) $(PHPUNIT_JUNIT_LOG) $(PHING)
 	mkdir -p $(PHPUNIT_JUNIT_LOG_HTML)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project name="%PROJECT%" default="gen-report" basedir="%BASEDIR%">
+  <target name="gen-report">
+    <phpunitreport infile="%INFILE%"
+                   format="frames"
+                   todir="%OUTPUTDIR%"
+                   styledir="%STYLEDIR%"
+                   />
+  </target>
+</project>

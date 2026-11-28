@@ -162,7 +162,25 @@ header of `app.mk`: `APP_DEV_SETUP_DEPS`, `APP_REQUIRED_TOOLS`,
 `OPENAPI_EXTRACTOR`, `OPENAPI_PHP_ARGS`, `JS_FILES_EXTRA`,
 `TS_PHP_SOURCE_DIRS`, `L10N_VITE_CONFIG`, `RELEASE_SCRIPT`.
 
-The shared `openapi` target installs `nextcloud/openapi-extractor` from
+Set `SHARED_VENDOR_BIN = 1` before the include to use this repository's
+locked PHP development tools instead of the app's bin-plugin environments.
+The environments are installed on demand under `build/vendor-bin/` (or
+`SHARED_VENDOR_BIN_DIR`) and require PHP 8.4.1 or later, Composer and `flock`.
+`make shared-vendor-bin` installs all of them. The tools use separate Composer
+autoloaders; keep the app's own bootstrap and development autoloads in its
+root Composer manifest. In particular, PHPUnit bootstrap files must load
+app-specific test dependencies from the app's root autoloader.
+
+The shared PHP-to-TypeScript autoloader is exported as `TS_TYPES_AUTOLOAD`
+to recipes and the application launcher; update the launcher to load that path
+when opting in. Application-specific collectors and bootstrap stay in the app.
+The Phing build template remains app-local. Tool path variables such as
+`PHPUNIT`, `PHP_SCOPER`, `PHPCS`, `PHPMD`, `PHING` and `OPENAPI_EXTRACTOR`
+remain available. The shared PHP-CS-Fixer executable is `PHP_CS_FIXER`.
+`clean` removes installations in the default build directory, not the
+manifests or lockfiles in this repository.
+
+Without that opt-in, the shared `openapi` target installs `nextcloud/openapi-extractor` from
 `vendor-bin/openapi-extractor/composer.json` when needed, then generates
 `openapi.json`. Apps that need additional PHP setup for autoloading can set
 `OPENAPI_PHP_ARGS` before including `app.mk` (for example, to pass an
@@ -668,7 +686,8 @@ include $(DEV_LIB_DIR)/makefile/namespace-wrapper.mk
 dev-setup: namespace-wrapper
 ```
 
-`make namespace-wrapper` installs PHP-Scoper via the Composer bin plugin,
+`make namespace-wrapper` installs PHP-Scoper via the Composer bin plugin
+(or the shared environment when `SHARED_VENDOR_BIN = 1`),
 installs and updates `composer-$(SCOPED_VENDOR_SUFFIX).json` in `$(BUILDDIR)`,
 and scopes its vendor tree into the application directory. Keep the app's
 `scoper.inc.php` and matching Composer manifest; its `config.vendor-dir` and
@@ -866,14 +885,14 @@ rather than a checkout.
 ## PHP to TypeScript
 
 The converter is now provided by the Composer library
-`rotdrop/php-to-typescript`. Applications using `makefile/ts-types-files.mk`
-must install it in their own `vendor-bin/php-to-typescript/` environment,
-managed by `bamarni/composer-bin-plugin`. The updated Makefile fragment uses
-the Composer package.
+`rotdrop/php-to-typescript`. Applications can opt into the shared environment
+with `SHARED_VENDOR_BIN = 1` as described above; otherwise they install it in
+their own `vendor-bin/php-to-typescript/` environment managed by
+`bamarni/composer-bin-plugin`.
 
 ### Application setup
 
-Enable `bamarni/composer-bin-plugin` in the application's root Composer
+For the app-local environment, enable `bamarni/composer-bin-plugin` in the application's root Composer
 manifest and install the development dependencies:
 
 ```sh
@@ -887,19 +906,19 @@ dependency and, until it is available on Packagist, its VCS repository:
 ```json
 {
   "require-dev": {
-    "rotdrop/php-to-typescript": "*@dev"
+    "rotdrop/php-to-typescript": "^2.0"
   },
   "repositories": [
     {
       "type": "vcs",
-      "url": "https://github.com/rotdrop/php-to-typescript-"
+      "url": "https://github.com/rotdrop/php-to-typescript"
     }
   ]
 }
 ```
 
-The repository name currently has a trailing hyphen; the Composer package
-name does not. Replace `*@dev` with a release constraint when available.
+The old repository name with a trailing hyphen redirects to the canonical
+repository. Prefer `^2.0` and `https://github.com/rotdrop/php-to-typescript`.
 Run `composer bin php-to-typescript install` from the application root.
 Commit the bin environment's manifest and lock file, not its `vendor/` tree.
 The Makefile installs this environment if its autoloader is missing or its

@@ -142,6 +142,114 @@ class AppMakefileTestCase(unittest.TestCase):
         return self.make("print-var", *extra).stdout.strip()
 
 
+class SharedVendorBinTest(AppMakefileTestCase):
+    def setUp(self):
+        super().setUp()
+        lib = self.app / "shared"
+        lib.mkdir()
+        shutil.copytree(ROOT / "vendor-bin", lib / "vendor-bin")
+        for name in ("makefile", "scripts", "patches", "templates"):
+            (lib / name).symlink_to(ROOT / name, target_is_directory=True)
+        self.write(
+            "fake-composer",
+            "#!/usr/bin/env python3\n"
+            "import json, os, pathlib, sys\n"
+            "assert 'COMPOSER' not in os.environ\n"
+            "args = sys.argv[1:]\n"
+            "directory = pathlib.Path(args[args.index('-d') + 1])\n"
+            "tool = directory.name\n"
+            "with open('composer.log', 'a') as log:\n"
+            "    log.write(json.dumps([tool, args]) + '\\n')\n"
+            "if os.environ.get('FAIL_TOOL') == tool:\n"
+            "    sys.exit(17)\n"
+            "names = {'php-scoper': 'php-scoper', 'openapi-extractor': 'generate-spec', "
+            "'cs-fixer': 'php-cs-fixer'}\n"
+            "name = names.get(tool, tool)\n"
+            "output = directory / ('vendor/autoload.php' if tool == 'php-to-typescript' "
+            "else 'vendor/bin/' + name)\n"
+            "output.parent.mkdir(parents=True, exist_ok=True)\n"
+            "output.write_text('#!/bin/sh\\nexit 0\\n')\n"
+            "output.chmod(0o755)\n",
+        )
+        (self.app / "fake-composer").chmod(0o755)
+        self.configure(
+            hooks=f"DEV_LIB_DIR = {lib}\nSHARED_VENDOR_BIN = 1\n",
+            rules="shared-types: $(TS_TYPES_AUTOLOAD)\n"
+                  "\t@printf '%s\\n' \"$$TS_TYPES_AUTOLOAD\"\n",
+        )
+
+    def shared_make(self, *args, **kwargs):
+        return self.make(*args, f"COMPOSER={self.app / 'fake-composer'}", **kwargs)
+
+    def installed(self):
+        log = self.app / "composer.log"
+        return [json.loads(line)[0] for line in log.read_text().splitlines()] if log.exists() else []
+
+    def test_on_demand_install_and_missing_binary_recovery(self):
+        self.shared_make("-j4", "phpcs", "phpmd", "php-scoper-install")
+        self.assertCountEqual(self.installed(), ["phpcs", "phpmd", "php-scoper"])
+        self.shared_make("-q", str(self.app / "build/vendor-bin/php-scoper/vendor/bin/php-scoper"))
+        self.shared_make("-j4", "phpcs", "phpmd", "php-scoper-install")
+        self.assertEqual(len(self.installed()), 3)
+        (self.app / "build/vendor-bin/phpcs/vendor/bin/phpcs").unlink()
+        self.shared_make("phpcs")
+        self.assertEqual(self.installed().count("phpcs"), 2)
+        os.utime(self.app / "build/vendor-bin/phpcs/.installed", (1, 1))
+        self.shared_make("phpcs")
+        self.assertEqual(self.installed().count("phpcs"), 3)
+
+    def test_failed_install_retries_without_success_stamp(self):
+        self.shared_make("phpcs", success=False,
+                         env={**self.env, "FAIL_TOOL": "phpcs"})
+        self.assertFalse((self.app / "build/vendor-bin/phpcs/.installed").exists())
+        self.shared_make("phpcs")
+        self.assertEqual(self.installed(), ["phpcs", "phpcs"])
+
+    def test_autoload_export_and_cleanup(self):
+        out = self.shared_make("shared-types").stdout
+        path = self.app / "build/vendor-bin/php-to-typescript/vendor/autoload.php"
+        self.assertIn(str(path), out)
+        self.assertTrue(path.exists())
+        self.shared_make("clean")
+        self.assertFalse(path.exists())
+        self.assertTrue((self.app / "shared/vendor-bin/php-to-typescript/composer.lock").exists())
+
+    def test_optional_phpunit_does_not_install_without_configuration(self):
+        self.shared_make("unit-tests")
+        self.assertEqual(self.installed(), [])
+        self.write("phpunit.xml", "<phpunit/>\n")
+        self.shared_make("unit-tests")
+        self.assertEqual(self.installed(), ["phpunit"])
+
+    def test_build_no_dev_still_installs_development_tools(self):
+        self.shared_make("phpcs", "COMPOSER_OPTIONS=--prefer-dist --no-dev")
+        _, args = json.loads((self.app / "composer.log").read_text())
+        self.assertIn("--prefer-dist", args)
+        self.assertNotIn("--no-dev", args)
+
+    def test_install_all_shared_environments(self):
+        self.shared_make("-j8", "shared-vendor-bin")
+        self.assertCountEqual(
+            self.installed(),
+            ["phpcs", "phpmd", "php-scoper", "phpunit", "phing",
+             "openapi-extractor", "cs-fixer", "php-to-typescript"],
+        )
+
+    def test_types_fragment_works_without_app_makefile(self):
+        self.write(
+            "Makefile",
+            f"ABSSRCDIR = {self.app}\n"
+            f"DEV_LIB_DIR = {self.app / 'shared'}\n"
+            "SHARED_VENDOR_BIN = 1\n"
+            "include $(DEV_LIB_DIR)/makefile/setup.mk\n"
+            "include $(DEV_LIB_DIR)/makefile/ts-types-files.mk\n"
+            "shared-types: $(TS_TYPES_AUTOLOAD)\n"
+            "\t@printf '%s\\n' \"$$TS_TYPES_AUTOLOAD\"\n",
+        )
+        self.shared_make("shared-types")
+        self.assertEqual(self.installed(), ["php-to-typescript"])
+
+
 class TestSuitesTest(AppMakefileTestCase):
     def setUp(self):
         super().setUp()

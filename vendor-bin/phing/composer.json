@@ -1,0 +1,21 @@
+{
+  "require-dev": {
+    "cweagans/composer-patches": "^1.7",
+    "phing/phing": "^3.1.2"
+  },
+  "config": {
+    "allow-plugins": { "cweagans/composer-patches": true },
+    "platform": { "php": "8.4.1" }
+  },
+  "extra": {
+    "composer-exit-on-patch-failure": true,
+    "patches": {
+      "phing/phing": {
+        "Avoid underscores in filenames": "patches/phing/phing/replace-backslash-by-underscore-for-recent-xslt-compatibility.patch",
+        "Fix PHP deprecations": "patches/phing/phing/fix-php-deprectations.patch",
+        "Support recent PHPUnit logs": "patches/phing/phing/fix-junit-log-dom-parsing.patch",
+        "Avoid backslashes in package names": "patches/phing/phing/replace-backslash-by-slash-in-package-names.patch"
+      }
+    }
+  }
+}

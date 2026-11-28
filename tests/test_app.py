@@ -428,7 +428,11 @@ class VariableTest(AppMakefileTestCase):
 
     def test_help_lists_only_documented_rules(self):
         out = self.make("help").stdout
-        self.assertNotIn("dev-setup", out)
+        for target in ("dev-setup", "l10n", "npm-dev", "npm-build", "webpack-clean",
+                       "composer-download", "ts-types-files", "scss-variables"):
+            self.assertRegex(out, rf"(?m)^  {re.escape(target)}\s+\S")
+        self.assertRegex(out, r"(?m)^  lint\s+.*eslint")
+        self.assertNotRegex(out, r"(?m)^  run-frontend-tests\s")
         self.assertNotIn("DRY", out)
         self.assertNotRegex(out, r"(?m)^  [A-Za-z_]+\s*:?=")
 

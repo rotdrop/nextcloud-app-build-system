@@ -224,7 +224,7 @@ build-no-dev: ## Build the distribution assets with composer dependencies withou
 
 APP_DEV_SETUP_DEPS ?= ts-app-config
 
-dev-setup: composer namespace-wrapper $(APP_DEV_SETUP_DEPS)
+dev-setup: composer namespace-wrapper $(APP_DEV_SETUP_DEPS) ## Set up development dependencies and generated configuration
 .PHONY: dev-setup
 
 include $(DEV_LIB_DIR)/makefile/composer.mk
@@ -259,7 +259,7 @@ endif
 L10N_VITE_CONFIG ?= vite.l10n.config.ts
 include $(DEV_LIB_DIR)/makefile/l10n.mk
 
-l10n: l10n-sources l10n-ignore toolkit-l10n-ignore-candidates
+l10n: l10n-sources l10n-ignore toolkit-l10n-ignore-candidates ## Generate translation sources and review exclusions
 .PHONY: l10n
 
 # The Vite config imports generated TypeScript sources.

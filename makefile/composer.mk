@@ -21,7 +21,7 @@ composer.lock: composer.json composer.json.in
  $(COMPOSER) install $(COMPOSER_OPTIONS);\
 } $(POSTFIX)
 
-composer-download:
+composer-download: ## Download Composer into the build tools directory
 	mkdir -p $(BUILD_TOOLS_DIR) $(POSTFIX)
 	curl -sS https://getcomposer.org/installer | php $(POSTFIX)
 	mv composer.phar $(BUILD_TOOLS_DIR) $(POSTFIX)

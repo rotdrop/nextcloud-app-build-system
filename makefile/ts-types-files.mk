@@ -36,12 +36,12 @@ $(TS_TYPES_AUTOLOAD): $(TS_TYPES_COMPOSER_DEPS)
 	$(COMPOSER) -d$(ABSSRCDIR) bin php-to-typescript install
 	test -f "$@"
 
-ts-types-files: $(TS_TYPES_FILES)
+ts-types-files: $(TS_TYPES_FILES) ## Generate TypeScript types from PHP classes
 # @echo $(TS_TYPE_FILES)
 # @echo $(TS_TYPE_FILES_DEPS)
 .PHONY: ts-types-files
 
-scss-variables: $(TS_TYPES_FILES)
+scss-variables: $(TS_TYPES_FILES) ## Generate SCSS variables from PHP-derived TypeScript types
 	for i in $$(find $(TS_TYPES_DIR)/php-modules/ -name "*CssClasses.ts"); do\
  SUB_DIR="$$(dirname $$i|sed 's|^$(TS_TYPES_DIR)/php-modules/||g')";\
  mkdir -p "$(SCSS_VARIABLES_DIR)/$$SUB_DIR";\

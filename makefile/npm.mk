@@ -47,11 +47,11 @@ $(BUNDLER_TARGETS): $(BUILD_FLAVOUR_FILE) $(BUNDLER_DEPS)
 	@env LC_ALL=C $(MAKE) $(BUNDLER_DEPS)
 	$(NPM) run $(shell cat $(BUILD_FLAVOUR_FILE)) || { status=$$?; rm -f $(BUNDLER_TARGETS); exit $$status; }
 
-npm-dev: build-flavour-dev
+npm-dev: build-flavour-dev ## Build development assets with npm
 	$(MAKE) $(BUNDLER_TARGETS)
 .PHONY: npm-dev
 
-npm-build: build-flavour-build
+npm-build: build-flavour-build ## Build distribution assets with npm
 	$(MAKE) $(BUNDLER_TARGETS)
 .PHONY: npm-build
 
@@ -78,7 +78,7 @@ run-frontend-tests: node_modules
 	$(NPM) run $(FRONTEND_TEST_SCRIPT) -- $(FRONTEND_TEST_ARGS)
 .PHONY: run-frontend-tests
 
-lint: ## Linting
+lint: ## Run the npm lint script (typically eslint)
 	$(NPM) run lint
 .PHONY: lint
 
@@ -126,5 +126,5 @@ bundler-clean: ## Removes bundler builds
 	rm -rf ./css/*
 .PHONY: bundler-clean
 
-webpack-clean: bundler-clean
+webpack-clean: bundler-clean ## Alias for bundler-clean
 .PHONY: webpack-clean

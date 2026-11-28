@@ -1,5 +1,39 @@
 # nextcloud-app-build-system
+
 Kind of library of Makefile fragments and such. Intended as git sub-repo.
+
+<!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
+**Table of Contents**
+
+- [Tests](#tests)
+- [JavaScript bundler targets](#javascript-bundler-targets)
+- [Consuming app repositories](#consuming-app-repositories)
+- [Shared app Makefile: `makefile/app.mk`](#shared-app-makefile-makefileappmk)
+  - [`make help`](#make-help)
+  - [Bash target completion](#bash-target-completion)
+  - [Application test suites](#application-test-suites)
+  - [Example: app-specific build steps via hooks](#example-app-specific-build-steps-via-hooks)
+  - [Decisions on drift between the app Makefiles](#decisions-on-drift-between-the-app-makefiles)
+- [Reusable workflows](#reusable-workflows)
+  - [Configuring signing and app store secrets](#configuring-signing-and-app-store-secrets)
+  - [Build archive names and checkout provenance](#build-archive-names-and-checkout-provenance)
+  - [Opting out of signing and app store upload](#opting-out-of-signing-and-app-store-upload)
+  - [`make release`](#make-release)
+  - [Is a Nextcloud server tree needed in CI?](#is-a-nextcloud-server-tree-needed-in-ci)
+    - [Opt-in: `build-server`](#opt-in-build-server)
+    - [Composer and the GitHub API](#composer-and-the-github-api)
+- [Scoped Composer configuration](#scoped-composer-configuration)
+  - [Building the scoped vendor tree](#building-the-scoped-vendor-tree)
+- [Package translations](#package-translations)
+  - [Filling in toolkit translations](#filling-in-toolkit-translations)
+  - [Excluding unused package files](#excluding-unused-package-files)
+- [PHP to TypeScript](#php-to-typescript)
+  - [Application setup](#application-setup)
+  - [Application launcher migration](#application-launcher-migration)
+- [Syncing the submodule: `dev-lib-sync`](#syncing-the-submodule-dev-lib-sync)
+  - [Following the release tag: `dev-lib-sync-release`](#following-the-release-tag-dev-lib-sync-release)
+
+<!-- markdown-toc end -->
 
 ## Tests
 

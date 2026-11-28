@@ -1,6 +1,13 @@
 {
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/rotdrop/nextcloud-app-phpunit"
+    }
+  ],
   "require-dev": {
-    "phpunit/phpunit": "^13.0"
+    "phpunit/phpunit": "^13.0",
+    "rotdrop/nextcloud-app-phpunit": "dev-main"
   },
   "config": {
     "platform": { "php": "8.4.1" }

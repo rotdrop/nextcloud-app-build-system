@@ -10,6 +10,9 @@ Kind of library of Makefile fragments and such. Intended as git sub-repo.
 - [Consuming app repositories](#consuming-app-repositories)
 - [Shared app Makefile: `makefile/app.mk`](#shared-app-makefile-makefileappmk)
   - [`make help`](#make-help)
+  - [Lint targets](#lint-targets)
+    - [ESLint: `make lint`](#eslint-make-lint)
+    - [Stylelint: `make stylelint`](#stylelint-make-stylelint)
   - [Bash target completion](#bash-target-completion)
   - [Application test suites](#application-test-suites)
   - [Example: app-specific build steps via hooks](#example-app-specific-build-steps-via-hooks)
@@ -185,6 +188,83 @@ lint: ## Lint the project sources
 Rules without a description comment and variable assignments (`:=`) are not
 listed. Apps no longer need the `dev-scripts/MakeHelp` submodule and should
 remove it.
+
+### Lint targets
+
+The shared `make lint` target runs `npm run lint` and requires ESLint to be
+installed in the consuming app. The `make stylelint` target runs
+`npm run stylelint` and requires Stylelint to be installed there. The
+corresponding `lint-fix` and `stylelint-fix` targets expect `lint:fix` and
+`stylelint:fix` npm scripts.
+
+#### ESLint: `make lint`
+
+The consuming app needs ESLint and `@nextcloud/eslint-config` installed. The
+shared `eslint.config.mjs` in this repository provides a starting point based
+on the rules common to the current consuming apps. For ESLint 10, install:
+
+```sh
+npm install --save-dev eslint@^10 @nextcloud/eslint-config@^9
+```
+
+```json
+{
+  "scripts": {
+    "lint": "eslint --ext .js,.ts,.vue src",
+    "lint:fix": "eslint --ext .js,.ts,.vue src --fix"
+  }
+}
+```
+
+```js
+// eslint.config.mjs
+import sharedConfig from './dev-scripts/lib/eslint.config.mjs';
+import { defineConfig } from 'eslint/config';
+
+export default defineConfig([
+  ...sharedConfig,
+  // Add app-specific rules and ignores here.
+]);
+```
+
+The shared config includes the Nextcloud recommended preset, common Vue and
+JavaScript/TypeScript rules, and the generated `build/ts-types` ignore
+exception. Keep application-specific globals and `globalIgnores` entries in
+the app's config, and add or override rules there as needed.
+
+#### Stylelint: `make stylelint`
+
+Install Stylelint and the standard Vue configuration and its peer
+dependencies:
+
+```sh
+npm install --save-dev stylelint postcss-html stylelint-config-html stylelint-config-recommended-vue stylelint-config-standard stylelint-config-standard-vue
+```
+
+```json
+{
+  "scripts": {
+    "stylelint": "stylelint \"src/**/*.{css,vue}\"",
+    "stylelint:fix": "stylelint --fix \"src/**/*.{css,vue}\""
+  }
+}
+```
+
+```json
+{
+  "extends": ["stylelint-config-standard"],
+  "overrides": [
+    {
+      "files": ["**/*.vue"],
+      "extends": ["stylelint-config-standard-vue"]
+    }
+  ]
+}
+```
+
+The Vue configuration parses `<style>` blocks in Vue single-file components.
+These current Vue config packages require Node.js `^22.12 || >=24`; choose
+compatible package versions if the consuming app uses an older Node.js version.
 
 ### Bash target completion
 

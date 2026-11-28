@@ -1,0 +1,18 @@
+{
+  "require-dev": {
+    "cweagans/composer-patches": "^1.7",
+    "phpmd/phpmd": "3.x-dev"
+  },
+  "config": {
+    "allow-plugins": { "cweagans/composer-patches": true },
+    "platform": { "php": "8.4.1" }
+  },
+  "extra": {
+    "composer-exit-on-patch-failure": true,
+    "patches": {
+      "phpmd/phpmd": {
+        "Fix defining the default command": "patches/phpmd/phpmd/fix-set-default-command.patch"
+      }
+    }
+  }
+}

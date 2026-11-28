@@ -1,0 +1,19 @@
+{
+  "require-dev": {
+    "cweagans/composer-patches": "^1.7",
+    "squizlabs/php_codesniffer": "^4.0"
+  },
+  "config": {
+    "allow-plugins": { "cweagans/composer-patches": true },
+    "platform": { "php": "8.4.1" }
+  },
+  "extra": {
+    "composer-exit-on-patch-failure": true,
+    "patches": {
+      "squizlabs/php_codesniffer": {
+        "Allow nullable short-hand": "patches/squizlabs/php_codesniffer/allow-nullable-shorthand.patch",
+        "Allow short variable names for int and bool": "patches/squizlabs/php_codesniffer/allow-short-variable-names.patch"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "require-dev": {
+    "phpunit/phpunit": "^13.0"
+  },
+  "config": {
+    "platform": { "php": "8.4.1" }
+  }
+}

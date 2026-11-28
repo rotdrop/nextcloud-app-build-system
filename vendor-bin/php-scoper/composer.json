@@ -1,0 +1,18 @@
+{
+  "require-dev": {
+    "cweagans/composer-patches": "^1.7",
+    "humbug/php-scoper": "^0.18.19"
+  },
+  "config": {
+    "allow-plugins": { "cweagans/composer-patches": true },
+    "platform": { "php": "8.4.1" }
+  },
+  "extra": {
+    "composer-exit-on-patch-failure": true,
+    "patches": {
+      "humbug/php-scoper": {
+        "Use classmap autoloading for Horde packages": "patches/humbug/php-scoper/horde-classmap.patch"
+      }
+    }
+  }
+}

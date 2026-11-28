@@ -12,13 +12,26 @@
 # TYPESCRIPT_CONVERTER
 #
 
+_TS_TYPES_DEFAULT_GOAL := $(.DEFAULT_GOAL)
+include $(DEV_LIB_DIR)/makefile/vendor-bin.mk
+.DEFAULT_GOAL := $(_TS_TYPES_DEFAULT_GOAL)
+
 PRETTIER_FORMATTER = $(ABSSRCDIR)/node_modules/.bin/prettier
 ESLINT = $(ABSSRCDIR)/node_modules/.bin/eslint
 
+ifeq ($(SHARED_VENDOR_BIN),1)
+TS_TYPES_COMPOSER_DIR = $(_SHARED_TS_TYPES_DIR)
+export TS_TYPES_AUTOLOAD
+else
 TS_TYPES_COMPOSER_DIR = $(ABSSRCDIR)/vendor-bin/php-to-typescript
+endif
 TS_TYPES_AUTOLOAD = $(TS_TYPES_COMPOSER_DIR)/vendor/autoload.php
 TS_TYPES_PACKAGE_DIR = $(TS_TYPES_COMPOSER_DIR)/vendor/rotdrop/php-to-typescript
+ifeq ($(SHARED_VENDOR_BIN),1)
+TS_TYPES_COMPOSER_DEPS = $(DEV_LIB_DIR)/vendor-bin/php-to-typescript/composer.json $(DEV_LIB_DIR)/vendor-bin/php-to-typescript/composer.lock
+else
 TS_TYPES_COMPOSER_DEPS = $(TS_TYPES_COMPOSER_DIR)/composer.json $(wildcard $(TS_TYPES_COMPOSER_DIR)/composer.lock)
+endif
 TS_TYPES_PACKAGE_DEPS = $(wildcard $(TS_TYPES_PACKAGE_DIR)/composer.json) $(shell if [ -d "$(TS_TYPES_PACKAGE_DIR)/src" ]; then find -L "$(TS_TYPES_PACKAGE_DIR)/src" -name "*.php"; fi)
 
 TS_TYPES_FILES = $(TS_TYPES_DIR)/php-types.d.ts $(TS_TYPES_DIR)/php-modules/ROOT.ts
@@ -31,10 +44,12 @@ $(TS_TYPES_FILES): $(TS_TYPES_FILES_DEPS) $(TYPESCRIPT_CONVERTER) $(TS_TYPES_COM
 	$(PRETTIER_FORMATTER) --write --ignore-path /dev/null $(TS_TYPES_DIR)
 	[ -x "$(ESLINT)" ] && $(ESLINT) --fix $(TS_TYPES_DIR) && $(ESLINT) $(TS_TYPES_DIR)
 
+ifneq ($(SHARED_VENDOR_BIN),1)
 $(TS_TYPES_AUTOLOAD): $(TS_TYPES_COMPOSER_DEPS)
 	$(MAKE) dev-setup
 	$(COMPOSER) -d$(ABSSRCDIR) bin php-to-typescript install
 	test -f "$@"
+endif
 
 ts-types-files: $(TS_TYPES_FILES) ## Generate TypeScript types from PHP classes
 # @echo $(TS_TYPE_FILES)

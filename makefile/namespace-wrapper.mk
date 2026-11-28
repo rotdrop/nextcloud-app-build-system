@@ -6,6 +6,8 @@ _NAMESPACE_WRAPPER_MAKEFILE := $(lastword $(MAKEFILE_LIST))
 include $(dir $(lastword $(MAKEFILE_LIST)))scoped-vendor.mk
 _NAMESPACE_WRAPPER_DEFAULT_GOAL := $(.DEFAULT_GOAL)
 
+include $(DEV_LIB_DIR)/makefile/vendor-bin.mk
+
 PHP_SCOPER ?= $(ABSSRCDIR)/vendor-bin/php-scoper/vendor/bin/php-scoper
 MAKEFILE_DEP ?= Makefile
 SCOPED_VENDOR_DIR = vendor-$(SCOPED_VENDOR_SUFFIX)
@@ -19,8 +21,10 @@ _SCOPED_VENDOR_READY = $(SCOPED_VENDOR_DIR)/.scoper-ready
 php-scoper-install: $(PHP_SCOPER)
 .PHONY: php-scoper-install
 
+ifneq ($(SHARED_VENDOR_BIN),1)
 $(PHP_SCOPER): composer.lock
 	if ! [ -x "$@" ]; then $(COMPOSER) bin php-scoper install; else touch "$@"; fi
+endif
 
 ifneq ($(strip $(WRAPPER_GIT_DEPENDENCIES)),)
 WRAPPER_PREV_BUILD_HASH := $(if $(wildcard $(ABSSRCDIR)/wrapper-build-hash),$(shell cat "$(ABSSRCDIR)/wrapper-build-hash"))

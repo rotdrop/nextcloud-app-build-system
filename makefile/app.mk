@@ -99,6 +99,8 @@ endif
 endif
 COMPOSER_OPTIONS ?= --prefer-dist
 
+include $(DEV_LIB_DIR)/makefile/vendor-bin.mk
+
 PHPUNIT ?= $(ABSSRCDIR)/vendor-bin/phpunit/vendor/bin/phpunit
 PHPCS ?= $(ABSSRCDIR)/vendor-bin/phpcs/vendor/bin/phpcs
 PHPMD ?= $(ABSSRCDIR)/vendor-bin/phpmd/vendor/bin/phpmd
@@ -240,8 +242,10 @@ OPENAPI_EXTRACTOR ?= vendor-bin/openapi-extractor/vendor/bin/generate-spec
 OPENAPI_PHP_ARGS ?=
 
 #@private
+ifneq ($(SHARED_VENDOR_BIN),1)
 $(OPENAPI_EXTRACTOR): vendor-bin/openapi-extractor/composer.json
 	$(COMPOSER) bin openapi-extractor install
+endif
 
 openapi: $(OPENAPI_EXTRACTOR) $(SCOPED_VENDOR_DIR)/autoload.php ## Generate openapi.json from the app's OpenAPI annotations
 	cd "$(ABSSRCDIR)" && OPENAPI_APP_DIR="$(ABSSRCDIR)" $(PHP) $(OPENAPI_PHP_ARGS) "$(OPENAPI_EXTRACTOR)"
@@ -295,11 +299,13 @@ include $(DEV_LIB_DIR)/makefile/npm.mk
 
 APP_PHP_DIRS ?= lib appinfo templates
 
+ifneq ($(SHARED_VENDOR_BIN),1)
 $(PHPCS): composer.lock
 	if ! [ -x "$@" ]; then $(COMPOSER) bin phpcs install; else touch "$@"; fi
 
 $(PHPMD): composer.lock
 	if ! [ -x "$@" ]; then $(COMPOSER) bin phpmd install; else touch "$@"; fi
+endif
 
 phpcs: $(PHPCS) ## Run phpcs on the PHP code
 	$(PHPCS) -s --runtime-set ignore_warnings_on_exit 1 --report=emacs --standard=$(SRCDIR)/.phpcs.xml $(wildcard $(APP_PHP_DIRS))
@@ -411,7 +417,7 @@ downloadsclean: ## Remove non-npm non-composer downloads
 test: unit-tests integration-tests frontend-tests ## Run the test-suite
 .PHONY: test
 
-unit-tests: ## Run the unit tests
+unit-tests: $(if $(and $(filter 1,$(SHARED_VENDOR_BIN)),$(wildcard phpunit.xml)),$(PHPUNIT)) ## Run the unit tests
 	$(SILENT)if [ -f phpunit.xml ]; then\
 	  $(PHPUNIT) -c phpunit.xml;\
 	else\
@@ -419,7 +425,7 @@ unit-tests: ## Run the unit tests
 	fi
 .PHONY: unit-tests
 
-integration-tests: ## Run the integration tests
+integration-tests: $(if $(and $(filter 1,$(SHARED_VENDOR_BIN)),$(wildcard phpunit.integration.xml)),$(PHPUNIT)) ## Run the integration tests
 	$(SILENT)if [ -f phpunit.integration.xml ]; then\
 	  $(PHPUNIT) -c phpunit.integration.xml;\
 	else\

@@ -122,7 +122,15 @@ header of `app.mk`: `APP_DEV_SETUP_DEPS`, `APP_REQUIRED_TOOLS`,
 `APP_BUILD_FLAVOUR_FIRST`, `APP_NOTIFICATION_API`, `APP_PHP_DIRS`,
 `APP_MOSTLYCLEAN_DEPS`/`APP_MOSTLYCLEAN_FILES`, `APPSTORE_FILES`,
 `APPSTORE_FILES_EXTRA`, `APPSTORE_COPY_HOOK`, `APPSTORE_COMPOSER_ARGS`,
-`JS_FILES_EXTRA`, `TS_PHP_SOURCE_DIRS`, `L10N_VITE_CONFIG`, `RELEASE_SCRIPT`.
+`OPENAPI_EXTRACTOR`, `OPENAPI_PHP_ARGS`, `JS_FILES_EXTRA`,
+`TS_PHP_SOURCE_DIRS`, `L10N_VITE_CONFIG`, `RELEASE_SCRIPT`.
+
+The shared `openapi` target installs `nextcloud/openapi-extractor` from
+`vendor-bin/openapi-extractor/composer.json` when needed, then generates
+`openapi.json`. Apps that need additional PHP setup for autoloading can set
+`OPENAPI_PHP_ARGS` before including `app.mk` (for example, to pass an
+`auto_prepend_file`). Apps with non-standard route configuration can keep a
+custom `openapi` rule.
 
 `wget` is not required by default; apps needing it set
 `APP_REQUIRED_TOOLS = WGET` before the include.

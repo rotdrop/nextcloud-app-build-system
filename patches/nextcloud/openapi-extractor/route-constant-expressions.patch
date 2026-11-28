@@ -124,7 +124,7 @@
  }
 --- /dev/null
 +++ b/src/RouteExpressionResolver.php
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,138 @@
 +<?php
 +
 +/**
@@ -141,6 +141,7 @@
 +use PhpParser\Node\Stmt\ClassLike;
 +use PhpParser\Node\Stmt\Enum_;
 +use PhpParser\Node\Stmt\EnumCase;
++use PhpParser\Node\Stmt\TraitUse;
 +
 +/** Evaluates route attribute expressions from syntax trees without loading app classes. */
 +class RouteExpressionResolver {
@@ -202,35 +203,63 @@
 +				? $scope : $this->classes->resolve($className);
 +		}
 +		$name = $expr->name->toString();
-+		while ($class !== null) {
-+			$key = $class->namespacedName?->toString() . '::' . $name;
++		$found = $class === null ? null : $this->findConstant($context, $class, $name, $enumValue, []);
++		if ($found !== null) {
++			[$owner, $value] = $found;
++			$key = $owner->namespacedName?->toString() . '::' . $name;
 +			if (isset($this->resolving[$key])) {
 +				Logger::panic($context, 'Circular class constant reference: ' . $key);
 +			}
-+			foreach ($class->stmts as $stmt) {
-+				$value = null;
-+				if ($enumValue && $class instanceof Enum_ && $stmt instanceof EnumCase && $stmt->name->toString() === $name) {
-+					$value = $stmt->expr;
-+				} elseif (!$enumValue && $stmt instanceof ClassConst) {
-+					foreach ($stmt->consts as $constant) {
-+						if ($constant->name->toString() === $name) {
-+							$value = $constant->value;
-+							break;
-+						}
-+					}
-+				}
-+				if ($value !== null) {
-+					$this->resolving[$key] = true;
-+					try {
-+						return $this->evaluate($context, $value, $class);
-+					} finally {
-+						unset($this->resolving[$key]);
++			$this->resolving[$key] = true;
++			try {
++				return $this->evaluate($context, $value, $owner);
++			} finally {
++				unset($this->resolving[$key]);
++			}
++		}
++		Logger::panic($context, 'Unable to resolve class constant: ' . $className . '::' . $name);
++	}
++
++	/**
++	 * Searches the class, its used traits and its parents for the constant.
++	 *
++	 * @param array<string, true> $visited
++	 * @return array{ClassLike, Expr}|null
++	 */
++	private function findConstant(string $context, ClassLike $class, string $name, bool $enumValue, array $visited): ?array {
++		$id = spl_object_id($class);
++		if (isset($visited[$id])) {
++			return null;
++		}
++		$visited[$id] = true;
++		foreach ($class->stmts as $stmt) {
++			if ($enumValue && $class instanceof Enum_ && $stmt instanceof EnumCase && $stmt->name->toString() === $name) {
++				return [$class, $stmt->expr];
++			}
++			if (!$enumValue && $stmt instanceof ClassConst) {
++				foreach ($stmt->consts as $constant) {
++					if ($constant->name->toString() === $name) {
++						return [$class, $constant->value];
 +					}
 +				}
 +			}
-+			$class = $class instanceof Class_ && $class->extends !== null
-+				? $this->classes->resolve($class->extends->toString()) : null;
 +		}
-+		Logger::panic($context, 'Unable to resolve class constant: ' . $className . '::' . $name);
++		if (!$enumValue) {
++			foreach ($class->stmts as $stmt) {
++				if (!$stmt instanceof TraitUse) {
++					continue;
++				}
++				foreach ($stmt->traits as $traitName) {
++					$trait = $this->classes->resolve($traitName->toString());
++					$found = $trait === null ? null : $this->findConstant($context, $trait, $name, false, $visited);
++					if ($found !== null) {
++						return $found;
++					}
++				}
++			}
++		}
++		$parent = $class instanceof Class_ && $class->extends !== null
++			? $this->classes->resolve($class->extends->toString()) : null;
++		return $parent === null ? null : $this->findConstant($context, $parent, $name, $enumValue, $visited);
 +	}
 +}

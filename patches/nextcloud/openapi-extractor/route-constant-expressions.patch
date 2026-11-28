@@ -37,6 +37,19 @@
  				}
  
  				$parsedRoutes[$key] ??= [];
+@@ -465,7 +479,11 @@
+ 			}
+ 		}
+ 		if ($methodFunction == null) {
+-			Logger::panic($routeName, 'Missing controller method');
++			if ($controllerClass->extends !== null) {
++				Logger::warning($routeName, 'Controller method is not declared in the controller class itself (inherited from a parent class?), skipping route');
++				continue;
++			}
++			Logger::panic($routeName, 'Missing controller method');
+ 		}
+ 
+ 		$isNoCSRFRequired = Helpers::classMethodHasAnnotationOrAttribute($methodFunction, 'NoCSRFRequired');
 --- a/src/ClassResolver.php
 +++ b/src/ClassResolver.php
 @@ -20,10 +20,10 @@

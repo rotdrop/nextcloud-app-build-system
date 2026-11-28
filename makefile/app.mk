@@ -26,6 +26,8 @@
 #                           the signing directory is $(APPSTORE_SIGN_DIR)/$(APP_NAME)
 #   APPSTORE_SIGN           0: do not sign files and archive (default: 1)
 #   APPSTORE_COMPOSER_ARGS  composer arguments run before packaging (default: update --no-dev)
+#   OPENAPI_EXTRACTOR       OpenAPI extractor binary
+#   OPENAPI_PHP_ARGS        additional PHP arguments for OpenAPI generation
 #   JS_FILES_EXTRA          further files the bundler build depends on
 #   TS_PHP_SOURCE_DIRS      PHP sources for the TypeScript type generation
 #   L10N_VITE_CONFIG        Vite config used for the l10n ignore analysis
@@ -229,6 +231,21 @@ include $(DEV_LIB_DIR)/makefile/composer.mk
 
 SCOPED_COMPOSER_UPDATE_OPTIONS ?= --no-dev
 include $(DEV_LIB_DIR)/makefile/namespace-wrapper.mk
+
+###############################################################################
+#
+# OpenAPI specification
+
+OPENAPI_EXTRACTOR ?= vendor-bin/openapi-extractor/vendor/bin/generate-spec
+OPENAPI_PHP_ARGS ?=
+
+#@private
+$(OPENAPI_EXTRACTOR): vendor-bin/openapi-extractor/composer.json
+	$(COMPOSER) bin openapi-extractor install
+
+openapi: $(OPENAPI_EXTRACTOR) $(SCOPED_VENDOR_DIR)/autoload.php ## Generate openapi.json from the app's OpenAPI annotations
+	cd "$(ABSSRCDIR)" && OPENAPI_APP_DIR="$(ABSSRCDIR)" $(PHP) $(OPENAPI_PHP_ARGS) "$(OPENAPI_EXTRACTOR)"
+.PHONY: openapi
 
 include $(DEV_LIB_DIR)/makefile/ts-app-config.mk
 include $(DEV_LIB_DIR)/makefile/ts-types-files.mk

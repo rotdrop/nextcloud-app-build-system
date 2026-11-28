@@ -494,6 +494,24 @@ class VariableTest(AppMakefileTestCase):
         out = self.make("-n", "ts-notification-api").stdout
         self.assertIn("stable35/openapi.json", out)
 
+    def test_openapi_target_is_available_from_shared_makefile(self):
+        self.write("vendor-bin/openapi-extractor/composer.json", "{}\n")
+        extractor = self.app / "vendor-bin/openapi-extractor/vendor/bin/generate-spec"
+        extractor.parent.mkdir(parents=True)
+        extractor.write_text("")
+        self.write("autoload.php", "")
+
+        out = self.make(
+            "-n",
+            "openapi",
+            "PHP=echo",
+            "OPENAPI_PHP_ARGS=-d auto_prepend_file=dev-scripts/openapi-prepend.php",
+        ).stdout
+        self.assertIn(f'OPENAPI_APP_DIR="{self.app}"', out)
+        self.assertIn("auto_prepend_file=dev-scripts/openapi-prepend.php", out)
+        self.assertIn("vendor-bin/openapi-extractor/vendor/bin/generate-spec", out)
+        self.assertRegex(self.make("help").stdout, r"(?m)^  openapi\s+Generate openapi\.json")
+
     def test_appstore_files_and_hook(self):
         files = self.variable("APPSTORE_FILES", hooks="APPSTORE_FILES_EXTRA = contrib\n")
         self.assertIn("vendor-scoped", files.split())

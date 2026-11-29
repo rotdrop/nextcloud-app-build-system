@@ -31,14 +31,19 @@ if [ -e "$stamp" ]; then
   newer_patches=$(find -L "$lib_dir/patches" \( -type d -o -type f -name '*.patch' \) -newer "$stamp" -print -quit)
 fi
 if [ -e "$stamp" ] && output_usable \
-  && [ "$stamp" -nt "$manifest" ] && [ "$stamp" -nt "$lock" ] \
+  && [ "$stamp" -nt "$manifest" ] \
+  && { [ ! -e "$lock" ] || [ "$stamp" -nt "$lock" ]; } \
   && [ "$stamp" -nt "$lib_dir/scripts/install-vendor-bin.sh" ] \
   && [ -z "$newer_patches" ]; then
   exit 0
 fi
 rm -f "$tool_dir/.installed"
 cp "$manifest" "$tool_dir/composer.json"
-cp "$lock" "$tool_dir/composer.lock"
+if [ -f "$lock" ]; then
+  cp "$lock" "$tool_dir/composer.lock"
+else
+  rm -f "$tool_dir/composer.lock"
+fi
 ln -sfn "$lib_dir/patches" "$tool_dir/patches"
 rm -rf "$tool_dir/vendor"
 unset COMPOSER

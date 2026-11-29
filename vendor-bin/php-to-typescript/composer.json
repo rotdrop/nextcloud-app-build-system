@@ -1,6 +1,6 @@
 {
   "require-dev": {
-    "rotdrop/php-to-typescript": "^2.0"
+    "rotdrop/php-to-typescript": "^2.0.5"
   },
   "repositories": [
     { "type": "vcs", "url": "https://github.com/rotdrop/php-to-typescript" }

@@ -1,12 +1,26 @@
 {
   "require-dev": {
-    "rotdrop/php-to-typescript": "^2.0.5"
+    "rotdrop/php-to-typescript": "^2.0.5",
+    "nextcloud/ocp": "dev-stable35"
   },
   "repositories": [
-    { "type": "vcs", "url": "https://github.com/rotdrop/php-to-typescript" }
+    {
+      "type": "vcs", "url": "https://github.com/rotdrop/php-to-typescript"
+    }
   ],
+  "autoload-dev": {
+    "psr-4": {
+      "OCP\\": "vendor/nextcloud/ocp/OCP",
+      "NCU\\": "vendor/nextcloud/ocp/NCU"
+    }
+  },
+
   "config": {
-    "allow-plugins": { "cweagans/composer-patches": true },
-    "platform": { "php": "8.4.1" }
+    "allow-plugins": {
+      "cweagans/composer-patches": true
+    },
+    "platform": {
+      "php": "8.4.1"
+    }
   }
 }

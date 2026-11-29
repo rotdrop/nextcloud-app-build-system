@@ -12,7 +12,8 @@
 #   PHING_BUILD_XML        generated phing build file for the junit HTML rendering
 #   PHPUNIT_CONFIG         phpunit configuration file (phpunit.xml)
 #   PHPUNIT_DEPS           prerequisites of the test targets, defaults to
-#                          composer.lock $(PHPUNIT) $(SCOPED_VENDOR_DIR)/autoload.php $(TS_TYPES_AUTOLOAD)
+#                          $(PHP_TEST_DEPS) $(PHPUNIT), PHP_TEST_DEPS (app.mk) being
+#                          composer.lock $(SCOPED_VENDOR_DIR)/autoload.php $(TS_TYPES_AUTOLOAD)
 #                          (the latter is empty without ts-types-files.mk)
 #   PHPUNIT_ARGS           extra phpunit arguments (--display-all-issues);
 #                          append with e.g. PHPUNIT_ARGS += --stop-on-failure
@@ -30,7 +31,7 @@ PHPUNIT_JUNIT_LOG_HTML ?= $(PHPUNIT_OUTPUT)/junit-log
 PHING_BUILD_XML ?= $(PHPUNIT_OUTPUT)/phing-build.xml
 PHING_BUILD_XML_IN ?= $(DEV_LIB_DIR)/vendor-bin/phing/phing-build.xml.in
 PHPUNIT_CONFIG ?= phpunit.xml
-PHPUNIT_DEPS ?= composer.lock $(PHPUNIT) $(SCOPED_VENDOR_DIR)/autoload.php $(TS_TYPES_AUTOLOAD)
+PHPUNIT_DEPS ?= $(PHP_TEST_DEPS) $(PHPUNIT)
 PHPUNIT_ARGS ?= --display-all-issues
 PHPCOVERAGE ?= -d zend_extension=xdebug.so -d xdebug.mode=coverage
 PHING ?= $(ABSSRCDIR)/vendor-bin/phing/vendor/bin/phing

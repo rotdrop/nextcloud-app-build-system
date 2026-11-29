@@ -92,6 +92,7 @@ class AppMakefileTestCase(unittest.TestCase):
         return [
             f"XPATH={self.app / 'xpath'}", "PHP=php", "NPM=npm", "RSYNC=rsync",
             "OPENSSL=openssl", "EMACS=emacs", "COMPOSER=composer",
+            "PHP_TEST_DEPS=composer.lock",
         ]
 
     def make(self, *arguments, success=True, with_tools=True, env=None):

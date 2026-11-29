@@ -420,7 +420,10 @@ downloadsclean: ## Remove non-npm non-composer downloads
 test: unit-tests integration-tests frontend-tests ## Run the test-suite
 .PHONY: test
 
-unit-tests: $(if $(wildcard phpunit.xml),composer.lock $(if $(filter 1,$(SHARED_VENDOR_BIN)),$(PHPUNIT))) ## Run the unit tests
+# Root, scoped and generated PHP dependencies needed by the PHP test suites.
+PHP_TEST_DEPS ?= composer.lock $(SCOPED_VENDOR_DIR)/autoload.php $(TS_TYPES_AUTOLOAD)
+
+unit-tests: $(if $(wildcard phpunit.xml),$(PHP_TEST_DEPS) $(if $(filter 1,$(SHARED_VENDOR_BIN)),$(PHPUNIT))) ## Run the unit tests
 	$(SILENT)if [ -f phpunit.xml ]; then\
 	  $(PHPUNIT) -c phpunit.xml;\
 	else\
@@ -428,7 +431,7 @@ unit-tests: $(if $(wildcard phpunit.xml),composer.lock $(if $(filter 1,$(SHARED_
 	fi
 .PHONY: unit-tests
 
-integration-tests: $(if $(wildcard phpunit.integration.xml),composer.lock $(if $(filter 1,$(SHARED_VENDOR_BIN)),$(PHPUNIT))) ## Run the integration tests
+integration-tests: $(if $(wildcard phpunit.integration.xml),$(PHP_TEST_DEPS) $(if $(filter 1,$(SHARED_VENDOR_BIN)),$(PHPUNIT))) ## Run the integration tests
 	$(SILENT)if [ -f phpunit.integration.xml ]; then\
 	  $(PHPUNIT) -c phpunit.integration.xml;\
 	else\

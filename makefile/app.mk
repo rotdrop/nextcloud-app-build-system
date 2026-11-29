@@ -293,6 +293,9 @@ BUNDLER_DEPS +=\
 
 include $(DEV_LIB_DIR)/makefile/npm.mk
 
+# The frontend tests import generated TypeScript sources.
+run-frontend-tests: $(TS_APP_CONFIG) ts-types-files $(_APP_TS_NOTIFICATION_API)
+
 ###############################################################################
 #
 # PHP code checks

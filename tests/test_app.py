@@ -289,7 +289,10 @@ class TestSuitesTest(AppMakefileTestCase):
         )
 
     def suite_make(self, *arguments, **kwargs):
-        return self.make(*arguments, f"NPM={self.app / 'npm'}", **kwargs)
+        # The PHP to TypeScript converter is not part of the fixture.
+        return self.make(
+            *arguments, f"NPM={self.app / 'npm'}", "TS_TYPES_FILES=", **kwargs
+        )
 
     def frontend_suite(self, script="vitest run", name="test"):
         self.write("package.json", json.dumps({"scripts": {name: script}}))

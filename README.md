@@ -163,7 +163,9 @@ header of `app.mk`: `APP_DEV_SETUP_DEPS`, `APP_REQUIRED_TOOLS`,
 `TS_PHP_SOURCE_DIRS`, `L10N_VITE_CONFIG`, `RELEASE_SCRIPT`.
 
 Set `SHARED_VENDOR_BIN = 1` before the include to use this repository's
-locked PHP development tools instead of the app's bin-plugin environments.
+PHP development tools instead of the app's bin-plugin environments. Composer
+lockfiles are optional; without one, Composer resolves dependencies during
+installation.
 The environments are installed on demand under `build/vendor-bin/` (or
 `SHARED_VENDOR_BIN_DIR`) and require PHP 8.4.1 or later, Composer and `flock`.
 `make shared-vendor-bin` installs all of them. The tools use separate Composer
@@ -178,7 +180,7 @@ The Phing build template remains app-local. Tool path variables such as
 `PHPUNIT`, `PHP_SCOPER`, `PHPCS`, `PHPMD`, `PHING` and `OPENAPI_EXTRACTOR`
 remain available. The shared PHP-CS-Fixer executable is `PHP_CS_FIXER`.
 `clean` removes installations in the default build directory, not the
-manifests or lockfiles in this repository.
+manifests or optional lockfiles in this repository.
 
 Without that opt-in, the shared `openapi` target installs `nextcloud/openapi-extractor` from
 `vendor-bin/openapi-extractor/composer.json` when needed, then generates
@@ -906,7 +908,7 @@ dependency and, until it is available on Packagist, its VCS repository:
 ```json
 {
   "require-dev": {
-    "rotdrop/php-to-typescript": "^2.0"
+    "rotdrop/php-to-typescript": "^2.0.5"
   },
   "repositories": [
     {
@@ -918,12 +920,13 @@ dependency and, until it is available on Packagist, its VCS repository:
 ```
 
 The old repository name with a trailing hyphen redirects to the canonical
-repository. Prefer `^2.0` and `https://github.com/rotdrop/php-to-typescript`.
+repository. Prefer `^2.0.5` and `https://github.com/rotdrop/php-to-typescript`.
 Run `composer bin php-to-typescript install` from the application root.
-Commit the bin environment's manifest and lock file, not its `vendor/` tree.
-The Makefile installs this environment if its autoloader is missing or its
-manifest/lock file changes. It also tracks the installed package's manifest
-and all nested PHP sources as generation dependencies.
+Commit the bin environment's manifest, not its `vendor/` tree; its lock file
+is optional. The Makefile installs this environment if its autoloader is
+missing or its manifest/optional lock file changes. It also tracks the
+installed package's manifest and all nested PHP sources as generation
+dependencies.
 
 ### Application launcher migration
 

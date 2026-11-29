@@ -14,7 +14,7 @@ endif
 define _shared_vendor_bin
 _SHARED_$(1)_DIR := $$(SHARED_VENDOR_BIN_DIR)/$(2)
 _SHARED_$(1)_OUTPUT := $$(_SHARED_$(1)_DIR)/vendor/$(3)
-$$(_SHARED_$(1)_DIR)/.installed: $$(DEV_LIB_DIR)/vendor-bin/$(2)/composer.json $$(DEV_LIB_DIR)/vendor-bin/$(2)/composer.lock $$(_SHARED_VENDOR_BIN_PATCHES) $$(DEV_LIB_DIR)/scripts/install-vendor-bin.sh
+$$(_SHARED_$(1)_DIR)/.installed: $$(DEV_LIB_DIR)/vendor-bin/$(2)/composer.json $$(wildcard $$(DEV_LIB_DIR)/vendor-bin/$(2)/composer.lock) $$(_SHARED_VENDOR_BIN_PATCHES) $$(DEV_LIB_DIR)/scripts/install-vendor-bin.sh
 	APP_COMPOSER="$$(COMPOSER)" sh "$$(DEV_LIB_DIR)/scripts/install-vendor-bin.sh" "$$(DEV_LIB_DIR)" "$$(SHARED_VENDOR_BIN_DIR)" "$(2)" "$(3)" $$(filter-out --no-dev,$$(COMPOSER_OPTIONS))
 
 $$(_SHARED_$(1)_OUTPUT): $$(_SHARED_$(1)_DIR)/.installed

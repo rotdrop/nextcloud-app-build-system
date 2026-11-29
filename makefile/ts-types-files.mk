@@ -28,7 +28,7 @@ endif
 TS_TYPES_AUTOLOAD = $(TS_TYPES_COMPOSER_DIR)/vendor/autoload.php
 TS_TYPES_PACKAGE_DIR = $(TS_TYPES_COMPOSER_DIR)/vendor/rotdrop/php-to-typescript
 ifeq ($(SHARED_VENDOR_BIN),1)
-TS_TYPES_COMPOSER_DEPS = $(DEV_LIB_DIR)/vendor-bin/php-to-typescript/composer.json $(DEV_LIB_DIR)/vendor-bin/php-to-typescript/composer.lock
+TS_TYPES_COMPOSER_DEPS = $(DEV_LIB_DIR)/vendor-bin/php-to-typescript/composer.json $(wildcard $(DEV_LIB_DIR)/vendor-bin/php-to-typescript/composer.lock)
 else
 TS_TYPES_COMPOSER_DEPS = $(TS_TYPES_COMPOSER_DIR)/composer.json $(wildcard $(TS_TYPES_COMPOSER_DIR)/composer.lock)
 endif

@@ -162,6 +162,9 @@ class SharedVendorBinTest(AppMakefileTestCase):
             "    log.write(json.dumps([tool, args]) + '\\n')\n"
             "if os.environ.get('FAIL_TOOL') == tool:\n"
             "    sys.exit(17)\n"
+            "lock = directory / 'composer.lock'\n"
+            "if not lock.exists():\n"
+            "    lock.write_text('{}\\n')\n"
             "names = {'php-scoper': 'php-scoper', 'openapi-extractor': 'generate-spec', "
             "'cs-fixer': 'php-cs-fixer'}\n"
             "name = names.get(tool, tool)\n"
@@ -198,6 +201,13 @@ class SharedVendorBinTest(AppMakefileTestCase):
         self.shared_make("phpcs")
         self.assertEqual(self.installed().count("phpcs"), 3)
 
+    def test_install_without_source_lockfile(self):
+        source_lock = self.app / "shared/vendor-bin/phpcs/composer.lock"
+        self.assertFalse(source_lock.exists())
+        self.shared_make("phpcs")
+        self.assertEqual(self.installed(), ["phpcs"])
+        self.assertTrue((self.app / "build/vendor-bin/phpcs/composer.lock").exists())
+
     def test_failed_install_retries_without_success_stamp(self):
         self.shared_make("phpcs", success=False,
                          env={**self.env, "FAIL_TOOL": "phpcs"})
@@ -210,9 +220,11 @@ class SharedVendorBinTest(AppMakefileTestCase):
         path = self.app / "build/vendor-bin/php-to-typescript/vendor/autoload.php"
         self.assertIn(str(path), out)
         self.assertTrue(path.exists())
+        self.assertTrue((self.app / "build/vendor-bin/php-to-typescript/composer.lock").exists())
         self.shared_make("clean")
         self.assertFalse(path.exists())
-        self.assertTrue((self.app / "shared/vendor-bin/php-to-typescript/composer.lock").exists())
+        self.assertFalse((self.app / "shared/vendor-bin/php-to-typescript/composer.lock").exists())
+        self.assertFalse((self.app / "build/vendor-bin/php-to-typescript/composer.lock").exists())
 
     def test_optional_phpunit_does_not_install_without_configuration(self):
         self.shared_make("unit-tests")

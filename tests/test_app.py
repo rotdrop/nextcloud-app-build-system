@@ -231,6 +231,8 @@ class SharedVendorBinTest(AppMakefileTestCase):
         self.shared_make("unit-tests")
         self.assertEqual(self.installed(), [])
         self.write("phpunit.xml", "<phpunit/>\n")
+        for name in ("composer.json.in", "composer.json", "composer.lock"):
+            self.write(name, "{}\n")
         self.shared_make("unit-tests")
         self.assertEqual(self.installed(), ["phpunit"])
 
@@ -284,6 +286,9 @@ class TestSuitesTest(AppMakefileTestCase):
         )
         for name in ("phpunit", "npm"):
             (self.app / name).chmod(0o755)
+        # Up-to-date root dependencies, installing them is not under test.
+        for name in ("composer.json.in", "composer.json", "composer.lock"):
+            self.write(name, "{}\n")
         self.configure(
             hooks="PHPUNIT = $(ABSSRCDIR)/phpunit\nNPM = $(ABSSRCDIR)/npm\n"
         )

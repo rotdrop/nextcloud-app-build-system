@@ -420,7 +420,7 @@ downloadsclean: ## Remove non-npm non-composer downloads
 test: unit-tests integration-tests frontend-tests ## Run the test-suite
 .PHONY: test
 
-unit-tests: $(if $(and $(filter 1,$(SHARED_VENDOR_BIN)),$(wildcard phpunit.xml)),$(PHPUNIT)) ## Run the unit tests
+unit-tests: $(if $(wildcard phpunit.xml),composer.lock $(if $(filter 1,$(SHARED_VENDOR_BIN)),$(PHPUNIT))) ## Run the unit tests
 	$(SILENT)if [ -f phpunit.xml ]; then\
 	  $(PHPUNIT) -c phpunit.xml;\
 	else\
@@ -428,7 +428,7 @@ unit-tests: $(if $(and $(filter 1,$(SHARED_VENDOR_BIN)),$(wildcard phpunit.xml))
 	fi
 .PHONY: unit-tests
 
-integration-tests: $(if $(and $(filter 1,$(SHARED_VENDOR_BIN)),$(wildcard phpunit.integration.xml)),$(PHPUNIT)) ## Run the integration tests
+integration-tests: $(if $(wildcard phpunit.integration.xml),composer.lock $(if $(filter 1,$(SHARED_VENDOR_BIN)),$(PHPUNIT))) ## Run the integration tests
 	$(SILENT)if [ -f phpunit.integration.xml ]; then\
 	  $(PHPUNIT) -c phpunit.integration.xml;\
 	else\

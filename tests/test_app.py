@@ -147,7 +147,8 @@ class SharedVendorBinTest(AppMakefileTestCase):
         super().setUp()
         lib = self.app / "shared"
         lib.mkdir()
-        shutil.copytree(ROOT / "vendor-bin", lib / "vendor-bin")
+        shutil.copytree(ROOT / "vendor-bin", lib / "vendor-bin",
+                        ignore=shutil.ignore_patterns("composer.lock"))
         for name in ("makefile", "scripts", "patches", "templates"):
             (lib / name).symlink_to(ROOT / name, target_is_directory=True)
         self.write(

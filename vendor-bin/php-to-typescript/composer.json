@@ -20,7 +20,7 @@
       "cweagans/composer-patches": true
     },
     "platform": {
-      "php": "8.4.1"
+      "php": "8.2"
     }
   }
 }

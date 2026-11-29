@@ -4,8 +4,12 @@
     "humbug/php-scoper": "^0.18.19"
   },
   "config": {
-    "allow-plugins": { "cweagans/composer-patches": true },
-    "platform": { "php": "8.4.1" }
+    "allow-plugins": {
+      "cweagans/composer-patches": true
+    },
+    "platform": {
+      "php": "8.2"
+    }
   },
   "extra": {
     "composer-exit-on-patch-failure": true,

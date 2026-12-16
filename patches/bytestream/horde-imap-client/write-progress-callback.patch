@@ -20,8 +20,8 @@
              $success = true;
              while (!feof($data)) {
                  if ((($read_data = fread($data, 8192)) === false) ||
--                    (fwrite($this->_stream, $read_data) === false)) {
-+                    (($written = fwrite($this->_stream, $read_data)) === false)) {
+-                    (@fwrite($this->_stream, $read_data) === false)) {
++                    (($written = @fwrite($this->_stream, $read_data)) === false)) {
                      $success = false;
                      break;
                  }
